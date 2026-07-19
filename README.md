@@ -5,7 +5,7 @@ Cave Chate is a premium, high-fidelity real-time chatting and video-calling appl
 ---
 
 ## 🚀 Live Access & Deployment Links
-- **Local Development LAN Web Server:** [http://192.168.100.186:8081](http://192.168.100.186:8081)
+- **Live Production Web App:** [https://dist-lemon-nine-39.vercel.app](https://dist-lemon-nine-39.vercel.app)
 - **Production static build folder:** `/dist` (Ready for deployment on Vercel, Netlify, or Firebase Hosting)
 
 ---
@@ -55,7 +55,7 @@ npm run start
 # or start directly with LAN IP sharing enabled:
 npx expo start --lan
 ```
-*Open [http://192.168.100.186:8081](http://192.168.100.186:8081) on any device connected to the same network.*
+*Open [https://dist-lemon-nine-39.vercel.app](https://dist-lemon-nine-39.vercel.app) to access the live web application.*
 
 ### 2. Run the Electron Desktop App
 ```bash
