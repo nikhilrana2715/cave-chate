@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "mrs-chat",
-    "slug": "mrs-chat",
+    "name": "Cave Chate",
+    "slug": "cave-chate",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mrschat",
+    "scheme": "cavechate",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true

@@ -1,56 +1,112 @@
-import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+// ============================================================
+// MRS Chat — Root Layout
+// Auth state listener + navigation guard
+// ============================================================
 
-import { useColorScheme } from '@/components/useColorScheme';
-
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
-
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+import React, { useEffect } from 'react';
+import { Stack, Slot, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View, StyleSheet, Platform } from 'react-native';
+import { useAuthStore } from '@/stores/authStore';
+import { useChatStore } from '@/stores/chatStore';
+import { useCallStore } from '@/stores/callStore';
+import LoadingOverlay from '@/components/common/LoadingOverlay';
+import OfflineBanner from '@/components/common/OfflineBanner';
+import { theme } from '@/constants/theme';
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+  const { isInitialized, isLoading, user, initializeAuth } = useAuthStore();
+  const { subscribeToRooms, cleanup } = useChatStore();
+  
+  const segments = useSegments();
+  const router = useRouter();
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
+  // Auth initialization
   useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+    const unsubscribe = initializeAuth();
+    return () => {
+      unsubscribe();
+      cleanup();
+    };
+  }, []);
 
+  // Subscribe to chat rooms and call logs when user is authenticated
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    if (user) {
+      subscribeToRooms(user.uid);
+      useCallStore.getState().subscribe(user.uid);
+    } else {
+      useCallStore.getState().unsubscribe();
     }
-  }, [loaded]);
+  }, [user?.uid]);
 
-  if (!loaded) {
-    return null;
+  // Route redirection guard
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    const inAuthGroup = segments[0] === '(auth)';
+
+    if (!user && !inAuthGroup) {
+      // Redirect to login if not authenticated
+      router.replace('/(auth)/login');
+    } else if (user && inAuthGroup) {
+      // Redirect to main app if authenticated
+      router.replace('/(main)');
+    }
+  }, [user, segments, isInitialized]);
+
+  if (!isInitialized) {
+    return (
+      <View style={styles.loadingContainer}>
+        <StatusBar style="light" />
+        <LoadingOverlay visible message="Starting click Chat..." />
+      </View>
+    );
   }
 
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  // On web, use Slot to avoid react-native-screens Symbol crash
+  if (Platform.OS === 'web') {
+    return (
+      <View style={styles.webContainer}>
+        <StatusBar style="light" />
+        <OfflineBanner />
+        <Slot />
+      </View>
+    );
+  }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+    <>
+      <StatusBar style="light" />
+      <OfflineBanner />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background.primary },
+          animation: 'fade',
+        }}
+      >
+        {user ? (
+          <>
+            <Stack.Screen name="(main)" />
+          </>
+        ) : (
+          <>
+            <Stack.Screen name="(auth)" />
+          </>
+        )}
       </Stack>
-    </ThemeProvider>
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: theme.colors.background.primary,
+  },
+  webContainer: {
+    flex: 1,
+    backgroundColor: theme.colors.background.primary,
+  },
+});
