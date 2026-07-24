@@ -143,15 +143,8 @@ export default function RootLayout() {
           animation: 'fade',
         }}
       >
-        {user ? (
-          <>
-            <Stack.Screen name="(main)" />
-          </>
-        ) : (
-          <>
-            <Stack.Screen name="(auth)" />
-          </>
-        )}
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(main)" />
       </Stack>
     </>
   );
