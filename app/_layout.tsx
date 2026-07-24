@@ -12,15 +12,29 @@ import { useChatStore } from '@/stores/chatStore';
 import { useCallStore } from '@/stores/callStore';
 import LoadingOverlay from '@/components/common/LoadingOverlay';
 import OfflineBanner from '@/components/common/OfflineBanner';
+import * as Font from 'expo-font';
 import { useFonts } from 'expo-font';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { theme } from '@/constants/theme';
+
+const MDI_CDN_URL = 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf';
+
 const fontConfig = Platform.OS === 'web'
   ? {
-      'material-community': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
-      'MaterialCommunityIcons': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
-      'Material Design Icons': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
+      'material-community': MDI_CDN_URL,
+      'MaterialCommunityIcons': MDI_CDN_URL,
+      'Material Design Icons': MDI_CDN_URL,
     }
   : MaterialCommunityIcons.font;
+
+if (Platform.OS === 'web') {
+  try {
+    (MaterialCommunityIcons as any).font = fontConfig;
+    (MaterialCommunityIcons as any).loadFont = () => Font.loadAsync(fontConfig);
+  } catch (e) {
+    // Ignore read-only errors if any
+  }
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(fontConfig);
