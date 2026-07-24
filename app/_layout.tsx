@@ -45,6 +45,39 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
+  // Web font cleanup effect
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const fixFontRules = () => {
+        try {
+          for (let i = 0; i < document.styleSheets.length; i++) {
+            const sheet = document.styleSheets[i];
+            try {
+              const rules = sheet.cssRules || [];
+              for (let j = rules.length - 1; j >= 0; j--) {
+                const rule = rules[j];
+                if (rule.cssText && rule.cssText.indexOf('/assets/node_modules/@expo/vector-icons') !== -1) {
+                  sheet.deleteRule(j);
+                }
+              }
+            } catch (e) {}
+          }
+        } catch (e) {}
+
+        if (!document.getElementById('override-vector-icons-cdn-final')) {
+          const style = document.createElement('style');
+          style.id = 'override-vector-icons-cdn-final';
+          style.textContent = '@font-face { font-family: "material-community"; src: url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.woff2") format("woff2"), url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf") format("truetype"); font-weight: normal; font-style: normal; } @font-face { font-family: "MaterialCommunityIcons"; src: url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.woff2") format("woff2"), url("https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf") format("truetype"); font-weight: normal; font-style: normal; }';
+          document.head.appendChild(style);
+        }
+      };
+
+      fixFontRules();
+      const timer = setTimeout(fixFontRules, 200);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   // Auth initialization
   useEffect(() => {
     const unsubscribe = initializeAuth();
