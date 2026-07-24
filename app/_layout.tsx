@@ -14,12 +14,16 @@ import LoadingOverlay from '@/components/common/LoadingOverlay';
 import OfflineBanner from '@/components/common/OfflineBanner';
 import { useFonts } from 'expo-font';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { theme } from '@/constants/theme';
+const fontConfig = Platform.OS === 'web'
+  ? {
+      'material-community': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
+      'MaterialCommunityIcons': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
+      'Material Design Icons': 'https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf',
+    }
+  : MaterialCommunityIcons.font;
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    ...MaterialCommunityIcons.font,
-  });
+  const [fontsLoaded] = useFonts(fontConfig);
 
   const { isInitialized, isLoading, user, initializeAuth } = useAuthStore();
   const { subscribeToRooms, cleanup } = useChatStore();
