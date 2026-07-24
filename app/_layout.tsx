@@ -12,9 +12,15 @@ import { useChatStore } from '@/stores/chatStore';
 import { useCallStore } from '@/stores/callStore';
 import LoadingOverlay from '@/components/common/LoadingOverlay';
 import OfflineBanner from '@/components/common/OfflineBanner';
+import { useFonts } from 'expo-font';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme } from '@/constants/theme';
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    ...MaterialCommunityIcons.font,
+  });
+
   const { isInitialized, isLoading, user, initializeAuth } = useAuthStore();
   const { subscribeToRooms, cleanup } = useChatStore();
   
@@ -55,7 +61,7 @@ export default function RootLayout() {
     }
   }, [user, segments, isInitialized]);
 
-  if (!isInitialized) {
+  if (!isInitialized || !fontsLoaded) {
     return (
       <View style={styles.loadingContainer}>
         <StatusBar style="light" />
