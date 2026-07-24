@@ -5,7 +5,7 @@ Cave Chate is a premium, high-fidelity real-time chatting and video-calling appl
 ---
 
 ## 🚀 Live Access & Deployment Links
-- **Live Production Web App:** [https://dist-lemon-nine-39.vercel.app](https://dist-lemon-nine-39.vercel.app)
+- **Live Production Web App:** [https://dist-lemon-nine-39.vercel.app](https://dist-lemon-nine-39.vercel.app/login)
 - **Production static build folder:** `/dist` (Ready for deployment on Vercel, Netlify, or Firebase Hosting)
 
 ---
